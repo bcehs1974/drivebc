@@ -1,418 +1,325 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BCEHS DriveBC Camera Wall</title>
+
 <style>
-:root {
-    --bcehs-navy: #061A2E;
-    --bcehs-navy-strong: rgba(6, 26, 46, 0.88);
-    --bcehs-red: #E1261C;
-    --bcehs-yellow: #FFD200;
-    --bcehs-green: #58D68D;
-    --bcehs-light: #DCE8F2;
-    --bcehs-muted: #AFC6DA;
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:#061A2E;
+font-family:Arial,Helvetica,sans-serif;
 }
 
-html, body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bcehs-navy);
-    font-family: Arial, Helvetica, sans-serif;
+.camera-container{
+position:relative;
+width:100vw;
+height:100vh;
 }
 
-.camera-container {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    background: #000;
+.camera-container img{
+width:100%;
+height:100%;
+object-fit:cover;
 }
 
-.camera-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+.overlay-top,
+.overlay-bottom,
+.overlay-right{
+background:rgba(6,26,46,.85);
+border-left:8px solid #E1261C;
+box-shadow:0 0 20px rgba(0,0,0,.5);
+color:white;
 }
 
-.overlay-card {
-    background: var(--bcehs-navy-strong);
-    border-left: 8px solid var(--bcehs-red);
-    box-shadow: 0 0 22px rgba(0,0,0,0.65);
-    color: #fff;
-    border-radius: 14px;
+.overlay-top{
+position:absolute;
+top:24px;
+left:24px;
+padding:20px 30px;
+border-radius:12px;
+max-width:75%;
 }
 
-.overlay-top {
-    position: absolute;
-    top: 24px;
-    left: 24px;
-    padding: 22px 30px;
-    max-width: 78%;
+.overlay-top h1{
+margin:0;
+font-size:72px;
+line-height:1;
 }
 
-.overlay-top h1 {
-    margin: 0;
-    font-size: 72px;
-    font-weight: 900;
-    line-height: 1;
-    text-transform: uppercase;
+.overlay-top p{
+margin-top:10px;
+font-size:34px;
+color:#DCE8F2;
 }
 
-.overlay-top p {
-    margin: 10px 0 0 0;
-    font-size: 36px;
-    color: var(--bcehs-light);
-    line-height: 1.15;
+.overlay-bottom{
+position:absolute;
+bottom:24px;
+left:24px;
+padding:20px 30px;
+border-radius:12px;
+font-size:42px;
+font-weight:bold;
+max-width:70%;
 }
 
-.bcehs-tag {
-    position: absolute;
-    top: 24px;
-    right: 24px;
-    background: rgba(225, 38, 28, 0.94);
-    color: white;
-    padding: 16px 26px;
-    border-radius: 12px;
-    font-size: 32px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    box-shadow: 0 0 18px rgba(0,0,0,0.55);
+.overlay-right{
+position:absolute;
+right:24px;
+bottom:24px;
+padding:20px 30px;
+border-radius:12px;
+min-width:360px;
+text-align:right;
 }
 
-.overlay-bottom {
-    position: absolute;
-    bottom: 24px;
-    left: 24px;
-    padding: 22px 30px;
-    font-size: 46px;
-    font-weight: 900;
-    max-width: 68%;
-    line-height: 1.15;
+.weather-row{
+font-size:38px;
+font-weight:bold;
+margin:8px 0;
 }
 
-.overlay-right {
-    position: absolute;
-    bottom: 24px;
-    right: 24px;
-    padding: 22px 30px;
-    text-align: right;
-    min-width: 360px;
+.label{
+font-size:24px;
+color:#AFC6DA;
+text-transform:uppercase;
 }
 
-.weather-row {
-    font-size: 42px;
-    font-weight: 900;
-    margin: 8px 0;
-    line-height: 1.05;
+.alert{
+color:#FFD200;
 }
 
-.label {
-    font-size: 26px;
-    color: var(--bcehs-muted);
-    margin-bottom: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 800;
+.good{
+color:#58D68D;
 }
 
-.alert { color: var(--bcehs-yellow); }
-.good { color: var(--bcehs-green); }
-.muted { color: var(--bcehs-muted); }
-
-.error-screen {
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bcehs-navy);
-    color: white;
-    text-align: center;
-    padding: 40px;
-    box-sizing: border-box;
-}
-
-.error-screen h1 {
-    font-size: 64px;
-    margin: 0 0 20px 0;
-}
-
-.error-screen p {
-    font-size: 32px;
-    margin: 10px 0;
-    color: var(--bcehs-light);
+.bcehs{
+position:absolute;
+top:24px;
+right:24px;
+background:#E1261C;
+padding:14px 22px;
+font-size:28px;
+font-weight:900;
+border-radius:10px;
+color:white;
 }
 </style>
 </head>
+
 <body>
 
-<div class="camera-container" id="display">
-    <img id="cameraImage" alt="DriveBC Camera">
+<div class="camera-container">
 
-    <div class="bcehs-tag">BCEHS</div>
+<img id="cameraImage">
 
-    <div class="overlay-card overlay-top">
-        <h1 id="cameraName">Loading...</h1>
-        <p id="cameraDescription">Loading camera details...</p>
-    </div>
+<div class="bcehs">BCEHS</div>
 
-    <div class="overlay-card overlay-bottom">
-        <span id="roads">Loading nearby road conditions...</span>
-    </div>
+<div class="overlay-top">
+<h1 id="cameraName">Loading...</h1>
+<p id="cameraDesc">Loading camera details...</p>
+</div>
 
-    <div class="overlay-card overlay-right">
-        <div class="label">Weather</div>
-        <div class="weather-row" id="temperature">TEMP --</div>
-        <div class="weather-row" id="wind">WIND --</div>
-        <div class="weather-row" id="visibility">VIS --</div>
-        <div class="weather-row" id="warnings">WX --</div>
-    </div>
+<div class="overlay-bottom">
+<span id="roads">Loading road conditions...</span>
+</div>
+
+<div class="overlay-right">
+<div class="label">Weather</div>
+<div class="weather-row" id="temperature">TEMP --</div>
+<div class="weather-row" id="wind">WIND --</div>
+<div class="weather-row" id="visibility">VIS --</div>
+<div class="weather-row" id="warnings">WX --</div>
+</div>
+
 </div>
 
 <script>
-const CSV_FILE = "webcams.csv";
-const EVENT_RADIUS_KM = 100;
 
-function getParam(name) {
-    return new URLSearchParams(window.location.search).get(name);
+const params = new URLSearchParams(window.location.search);
+const cameraId = params.get('camera');
+
+if(!cameraId){
+document.getElementById('cameraName').innerText =
+'NO CAMERA SPECIFIED';
+throw new Error('No camera parameter');
 }
 
-function parseCSV(text) {
-    const rows = [];
-    let row = [];
-    let field = "";
-    let inQuotes = false;
+fetch('./webcams.csv')
+.then(r=>r.text())
+.then(csv=>{
 
-    for (let i = 0; i < text.length; i++) {
-        const char = text[i];
-        const next = text[i + 1];
+const lines = csv.split('\n');
 
-        if (char === '"') {
-            if (inQuotes && next === '"') {
-                field += '"';
-                i++;
-            } else {
-                inQuotes = !inQuotes;
-            }
-        } else if (char === ',' && !inQuotes) {
-            row.push(field);
-            field = "";
-        } else if ((char === '\n' || char === '\r') && !inQuotes) {
-            if (char === '\r' && next === '\n') i++;
-            row.push(field);
-            if (row.some(cell => cell.trim() !== "")) rows.push(row);
-            row = [];
-            field = "";
-        } else {
-            field += char;
-        }
-    }
+let found = null;
 
-    if (field || row.length) {
-        row.push(field);
-        if (row.some(cell => cell.trim() !== "")) rows.push(row);
-    }
+for(const line of lines){
 
-    if (rows.length < 2) return [];
+if(line.includes(',' + cameraId + ',') ||
+   line.startsWith(cameraId + ',')){
 
-    const headers = rows[0].map(h => h.trim());
-    return rows.slice(1).map(values => {
-        const obj = {};
-        headers.forEach((header, index) => {
-            obj[header] = (values[index] || "").trim();
-        });
-        return obj;
-    });
+found = line;
+break;
+}
 }
 
-function cleanText(text) {
-    return (text || "")
-        .replace(/^"|"$/g, "")
-        .replace(/\s+/g, " ")
-        .replace(/\s+,/g, ",")
-        .trim();
+if(!found){
+
+document.getElementById('cameraName').innerText =
+'CAMERA NOT FOUND';
+
+return;
 }
 
-function highwayLabel(row) {
-    const highway = cleanText(row.highway_number);
-    if (!highway) return "DriveBC";
-    if (highway === "1") return "Trans Canada Hwy 1";
-    return `Hwy ${highway}`;
+const cols = found.split(',');
+
+const name =
+cols[1] || ('Camera ' + cameraId);
+
+const description =
+cols[4] || '';
+
+const lat =
+parseFloat(cols[8]);
+
+const lon =
+parseFloat(cols[9]);
+
+document.getElementById('cameraName').innerText =
+name;
+
+document.getElementById('cameraDesc').innerText =
+description;
+
+document.getElementById('cameraImage').src =
+`https://www.drivebc.ca/images/${cameraId}.jpg`;
+
+loadWeather(lat, lon);
+loadRoadEvents(lat, lon);
+
+})
+.catch(err=>{
+console.error(err);
+
+document.getElementById('cameraName').innerText =
+'CSV LOAD FAILED';
+});
+
+function distanceKm(lat1,lon1,lat2,lon2){
+
+const R = 6371;
+
+const dLat =
+(lat2-lat1)*Math.PI/180;
+
+const dLon =
+(lon2-lon1)*Math.PI/180;
+
+const a =
+Math.sin(dLat/2)**2 +
+Math.cos(lat1*Math.PI/180) *
+Math.cos(lat2*Math.PI/180) *
+Math.sin(dLon/2)**2;
+
+return R * (2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
 }
 
-function formatDescription(row) {
-    const road = highwayLabel(row);
-    const location = cleanText(row.highway_locationDescription);
-    const caption = cleanText(row.caption).replace(/\s*\|\s*/g, " • ");
-    const direction = cleanText(row.orientation);
+async function loadRoadEvents(lat,lon){
 
-    const parts = [];
-    parts.push(road);
-    if (location) parts.push(location);
-    if (direction) parts.push(`Looking ${direction}`);
+try{
 
-    if (parts.length > 1) return parts.join(" • ");
-    return caption || road;
+const response =
+await fetch(
+'https://api.open511.gov.bc.ca/events?format=json&status=ACTIVE&limit=200'
+);
+
+const data =
+await response.json();
+
+const nearby =
+data.events
+.filter(e=>e.geography && e.geography.coordinates)
+.map(e=>{
+
+return{
+...e,
+distance:
+distanceKm(
+lat,
+lon,
+e.geography.coordinates[1],
+e.geography.coordinates[0]
+)
+};
+
+})
+.filter(e=>e.distance <= 100)
+.sort((a,b)=>a.distance-b.distance);
+
+if(!nearby.length){
+
+document.getElementById('roads').innerHTML =
+'NO DRIVEBC EVENTS WITHIN 100 KM';
+
+return;
 }
 
-function showError(title, message) {
-    document.body.innerHTML = `
-        <div class="error-screen">
-            <div>
-                <h1>${title}</h1>
-                <p>${message}</p>
-                <p class="muted">Example: index.html?camera=777</p>
-            </div>
-        </div>`;
+const e = nearby[0];
+
+document.getElementById('roads').innerHTML =
+'<span class="alert">⚠ </span>' +
+Math.round(e.distance) +
+' KM • ' +
+(e.headline || 'ACTIVE EVENT').toUpperCase();
+
+}
+catch(err){
+
+document.getElementById('roads').innerText =
+'ROAD FEED UNAVAILABLE';
+}
 }
 
-function distanceKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(lat1 * Math.PI / 180) *
-        Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+async function loadWeather(lat,lon){
+
+try{
+
+const response =
+await fetch(
+`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,visibility,weather_code`
+);
+
+const data =
+await response.json();
+
+const c =
+data.current;
+
+document.getElementById('temperature').innerText =
+`TEMP ${Math.round(c.temperature_2m)}°C`;
+
+document.getElementById('wind').innerText =
+`WIND ${Math.round(c.wind_speed_10m)} KM/H`;
+
+document.getElementById('visibility').innerText =
+`VIS ${Math.round(c.visibility/1000)} KM`;
+
+document.getElementById('warnings').innerHTML =
+'<span class="good">WX OK</span>';
+
+}
+catch(err){
+
+document.getElementById('warnings').innerHTML =
+'<span class="alert">WX FEED --</span>';
+}
 }
 
-async function loadCameraFromCSV() {
-    const cameraId = getParam("camera") || getParam("id");
-
-    if (!cameraId) {
-        showError("No Camera Selected", "Add ?camera=777 to the URL.");
-        return;
-    }
-
-    try {
-        const response = await fetch(CSV_FILE);
-        if (!response.ok) throw new Error("Could not load webcams.csv");
-
-        const csvText = await response.text();
-        const cameras = parseCSV(csvText);
-        const camera = cameras.find(row => String(row.id).trim() === String(cameraId).trim());
-
-        if (!camera) {
-            showError("Camera Not Found", `Camera ${cameraId} was not found in webcams.csv.`);
-            return;
-        }
-
-        const lat = Number(camera.latitude);
-        const lon = Number(camera.longitude);
-        const imageUrl = cleanText(camera.links_imageDisplay) || `https://www.drivebc.ca/images/${camera.id}.jpg`;
-
-        document.title = `BCEHS - ${cleanText(camera.camName)}`;
-        document.getElementById("cameraName").textContent = cleanText(camera.camName).toUpperCase();
-        document.getElementById("cameraDescription").textContent = formatDescription(camera);
-        document.getElementById("cameraImage").src = imageUrl;
-
-        loadRoadEvents(lat, lon);
-        loadWeather(lat, lon);
-
-    } catch (error) {
-        console.error(error);
-        showError("Display Error", "Could not load camera data. Confirm index.html and webcams.csv are in the same GitHub folder.");
-    }
-}
-
-async function loadRoadEvents(cameraLat, cameraLon) {
-    try {
-        const url =
-            "https://api.open511.gov.bc.ca/events" +
-            "?format=json" +
-            "&status=ACTIVE" +
-            "&limit=500";
-
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("Open511 response not OK");
-
-        const data = await response.json();
-
-        const nearbyEvents = (data.events || [])
-            .filter(event =>
-                event.geography &&
-                event.geography.type === "Point" &&
-                Array.isArray(event.geography.coordinates)
-            )
-            .map(event => {
-                const lon = event.geography.coordinates[0];
-                const lat = event.geography.coordinates[1];
-                return { ...event, distance: distanceKm(cameraLat, cameraLon, lat, lon) };
-            })
-            .filter(event => event.distance <= EVENT_RADIUS_KM)
-            .sort((a, b) => a.distance - b.distance);
-
-        if (nearbyEvents.length === 0) {
-            document.getElementById("roads").innerHTML =
-                `NO DRIVEBC EVENTS WITHIN ${EVENT_RADIUS_KM} KM`;
-            return;
-        }
-
-        const event = nearbyEvents[0];
-        let roadName = "NEARBY ROAD";
-        if (event.roads && event.roads.length > 0 && event.roads[0].name) {
-            roadName = event.roads[0].name.toUpperCase();
-        }
-
-        document.getElementById("roads").innerHTML =
-            '<span class="alert">⚠ </span>' +
-            roadName +
-            " • " +
-            Math.round(event.distance) +
-            " KM • " +
-            (event.headline || event.description || "DRIVEBC EVENT ACTIVE").toUpperCase();
-
-    } catch (error) {
-        document.getElementById("roads").innerHTML = "ROAD CONDITION FEED UNAVAILABLE";
-        console.error("Open511 error:", error);
-    }
-}
-
-async function loadWeather(lat, lon) {
-    try {
-        const url =
-            "https://api.open-meteo.com/v1/forecast" +
-            `?latitude=${lat}` +
-            `&longitude=${lon}` +
-            "&current=temperature_2m,wind_speed_10m,visibility,weather_code" +
-            "&timezone=America%2FVancouver";
-
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("Weather response not OK");
-
-        const data = await response.json();
-        const current = data.current || {};
-        const temp = Math.round(current.temperature_2m);
-        const wind = Math.round(current.wind_speed_10m);
-        const visibilityKm = current.visibility ? Math.round(current.visibility / 1000) : null;
-
-        document.getElementById("temperature").innerHTML = Number.isFinite(temp) ? `TEMP ${temp}°C` : "TEMP --";
-        document.getElementById("wind").innerHTML = Number.isFinite(wind) ? `WIND ${wind} KM/H` : "WIND --";
-        document.getElementById("visibility").innerHTML = visibilityKm !== null ? `VIS ${visibilityKm} KM` : "VIS --";
-
-        const code = current.weather_code;
-        if ([71, 73, 75, 77, 85, 86, 95, 96, 99].includes(code)) {
-            document.getElementById("warnings").innerHTML = '<span class="alert">WX ALERT</span>';
-        } else {
-            document.getElementById("warnings").innerHTML = '<span class="good">WX OK</span>';
-        }
-
-    } catch (error) {
-        document.getElementById("temperature").innerHTML = "TEMP --";
-        document.getElementById("wind").innerHTML = "WIND --";
-        document.getElementById("visibility").innerHTML = "VIS --";
-        document.getElementById("warnings").innerHTML = '<span class="alert">WX FEED --</span>';
-        console.error("Weather error:", error);
-    }
-}
-
-loadCameraFromCSV();
 </script>
+
 </body>
 </html>
